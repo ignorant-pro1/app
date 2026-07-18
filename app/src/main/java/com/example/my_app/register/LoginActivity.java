@@ -14,6 +14,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.my_app.R;
+import com.example.my_app.util.SpUtil;
 
 public class LoginActivity extends AppCompatActivity implements View.OnClickListener{
 
@@ -71,28 +72,11 @@ public class LoginActivity extends AppCompatActivity implements View.OnClickList
     }
 
     private void loadUser(){
-        boolean isRemember = sharedPreferences.getBoolean("remember",false);
-        remember.setChecked(isRemember);
-        if (isRemember){
-            String savedUsername = sharedPreferences.getString("username","");
-            String savedPassword = sharedPreferences.getString("password","");
-            usernameInput.setText(savedUsername);
-            passwordInput.setText(savedPassword);
-        }
+        SpUtil.loadSavedCredentials(sharedPreferences, remember, usernameInput, passwordInput);
     }
 
-    private void saveUser(String username,String password){
-        SharedPreferences.Editor editor = sharedPreferences.edit();
-        if (remember.isChecked()){
-            editor.putBoolean("remember",true);
-            editor.putString("username",username);
-            editor.putString("password",password);
-        }else {
-            editor.remove("username");
-            editor.remove("password");
-            editor.putBoolean("remember",false);
-        }
-        editor.apply();
+    private void saveUser(String username, String password){
+        SpUtil.saveCredentials(sharedPreferences, remember, username, password);
     }
 
     @Override

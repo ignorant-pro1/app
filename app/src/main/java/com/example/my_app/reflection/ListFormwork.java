@@ -2,7 +2,9 @@ package com.example.my_app.reflection;
 
 import java.util.List;
 
-public class ListFormwork {
+import com.example.my_app.base.Identifiable;
+
+public class ListFormwork implements Identifiable {
     private int id;
     private String title;
     private String rDate;

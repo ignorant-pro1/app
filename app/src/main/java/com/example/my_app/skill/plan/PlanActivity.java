@@ -1,7 +1,5 @@
 package com.example.my_app.skill.plan;
 
-import android.app.DatePickerDialog;
-import android.app.TimePickerDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -23,11 +21,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.my_app.MainActivity;
 import com.example.my_app.R;
-
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.Locale;
+import com.example.my_app.util.DateTimePickerHelper;
 
 public class PlanActivity extends AppCompatActivity {
 
@@ -172,61 +166,32 @@ public class PlanActivity extends AppCompatActivity {
         });
     }
     private void showDatePicker(boolean isSettingBegin) {
-        int year = isSettingBegin ? beginYear : finishYear;
-        int month = isSettingBegin ? beginMonth : finishMonth;
-        int day = isSettingBegin ? beginDay : finishDay;
+        int y = isSettingBegin ? beginYear : finishYear;
+        int m = isSettingBegin ? beginMonth : finishMonth;
+        int d = isSettingBegin ? beginDay : finishDay;
+        int h = isSettingBegin ? beginHour : finishHour;
+        int min = isSettingBegin ? beginMinute : finishMinute;
 
-        DatePickerDialog datePickerDialog = new DatePickerDialog(this,
-                (view, year1, month1, dayOfMonth) -> {
+        DateTimePickerHelper.showDatePicker(this, y, m, d, h, min,
+                (year1, month1, dayOfMonth, hourOfDay, minute1) -> {
                     if (isSettingBegin) {
-                        beginYear = year1;
-                        beginMonth = month1;
-                        beginDay = dayOfMonth;
+                        beginYear = year1; beginMonth = month1; beginDay = dayOfMonth;
+                        beginHour = hourOfDay; beginMinute = minute1;
                     } else {
-                        finishYear = year1;
-                        finishMonth = month1;
-                        finishDay = dayOfMonth;
-                    }
-                    // 日期选完后，再弹出时间选择器
-                    showTimePicker(isSettingBegin);
-                }, year, month, day);
-        datePickerDialog.show();
-    }
-
-    // 时间选择器
-    private void showTimePicker(boolean isSettingBegin) {
-        int hour = isSettingBegin ? beginHour : finishHour;
-        int minute = isSettingBegin ? beginMinute : finishMinute;
-
-        TimePickerDialog timePickerDialog = new TimePickerDialog(this,
-                (view, hourOfDay, minute1) -> {
-                    if (isSettingBegin) {
-                        beginHour = hourOfDay;
-                        beginMinute = minute1;
-                    } else {
-                        finishHour = hourOfDay;
-                        finishMinute = minute1;
+                        finishYear = year1; finishMonth = month1; finishDay = dayOfMonth;
+                        finishHour = hourOfDay; finishMinute = minute1;
                     }
                     updateTimeDisplay();
-                }, hour, minute, true);
-        timePickerDialog.show();
+                });
     }
 
     private void updateTimeDisplay() {
-        String beginTime = beginYear + "年" + (beginMonth + 1) + "月" + beginDay + "日 " +
-                String.format("%02d:%02d", beginHour, beginMinute);
-        String finishTime = finishYear + "年" + (finishMonth + 1) + "月" + finishDay + "日 " +
-                String.format("%02d:%02d", finishHour, finishMinute);
+        tvBegin.setText(DateTimePickerHelper.formatTimeDisplay(beginYear, beginMonth, beginDay, beginHour, beginMinute));
+        tvFinish.setText(DateTimePickerHelper.formatTimeDisplay(finishYear, finishMonth, finishDay, finishHour, finishMinute));
 
-        tvBegin.setText(beginTime);
-        tvFinish.setText(finishTime);
-
-        // 计算持续时间
-        Calendar beginCal = Calendar.getInstance();
-        beginCal.set(beginYear, beginMonth, beginDay, beginHour, beginMinute, 0);
-        Calendar finishCal = Calendar.getInstance();
-        finishCal.set(finishYear, finishMonth, finishDay, finishHour, finishMinute, 0);
-        durationMillis = finishCal.getTimeInMillis() - beginCal.getTimeInMillis();
+        durationMillis = DateTimePickerHelper.calculateDuration(
+                beginYear, beginMonth, beginDay, beginHour, beginMinute,
+                finishYear, finishMonth, finishDay, finishHour, finishMinute);
 
         PlanFormwork temp = new PlanFormwork();
         temp.setDuration(durationMillis);

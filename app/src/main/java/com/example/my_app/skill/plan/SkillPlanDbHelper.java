@@ -2,9 +2,10 @@ package com.example.my_app.skill.plan;
 
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
-import android.database.sqlite.SQLiteOpenHelper;
 
-public class SkillPlanDbHelper extends SQLiteOpenHelper {
+import com.example.my_app.base.BaseDbHelper;
+
+public class SkillPlanDbHelper extends BaseDbHelper {
 
     public static final String CREATE_SKILL = "create table SkillPlan ("
             + "id integer primary key autoincrement,"
@@ -24,21 +25,7 @@ public class SkillPlanDbHelper extends SQLiteOpenHelper {
             + "duration long,"
             + "status integer default 0)";
 
-    private Context Context;
-
     public SkillPlanDbHelper(Context context, String name, SQLiteDatabase.CursorFactory factory, int version) {
-        super(context, name, factory, version);
-        Context = context;
-    }
-
-    @Override
-    public void onCreate(SQLiteDatabase db) {
-        db.execSQL(CREATE_SKILL);
-    }
-
-    @Override
-    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("drop table if exists SkillPlan");
-        onCreate(db);
+        super(context, name, factory, version, "SkillPlan", CREATE_SKILL);
     }
 }

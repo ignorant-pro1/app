@@ -1,6 +1,8 @@
 package com.example.my_app.skill.plan;
 
-public class PlanFormwork {
+import com.example.my_app.base.Identifiable;
+
+public class PlanFormwork implements Identifiable {
     private int id;
     private String title;
     private String content;

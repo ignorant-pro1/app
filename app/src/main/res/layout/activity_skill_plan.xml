@@ -80,33 +80,6 @@
         android:layout_height="0dp"
         android:layout_weight="1"/>
 
-    <LinearLayout
-        android:id="@+id/bottom_bar"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_gravity="bottom"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:padding="16dp"
-        android:background="#2196F3"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/tv_selected_count"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="已选择 0 项"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp" />
-
-        <Button
-            android:id="@+id/btn_batch_delete"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:text="@string/delete"
-            android:backgroundTint="#F44336" />
-
-    </LinearLayout>
+    <include layout="@layout/layout_bottom_bar" />
 
 </LinearLayout>

@@ -1,9 +1,5 @@
 package com.example.my_app.skill.plan;
 
-import android.app.DatePickerDialog;
-
-import android.app.TimePickerDialog;
-
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -18,6 +14,7 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.my_app.R;
+import com.example.my_app.util.DateTimePickerHelper;
 
 import java.util.Calendar;
 
@@ -81,73 +78,44 @@ public class TimeActivity extends AppCompatActivity{
             intent.putExtra("finishMinute", finishMinute);
             intent.putExtra("title",title.getText().toString());
 
-            Calendar beginCal = Calendar.getInstance();
-            beginCal.set(beginYear, beginMonth, beginDay, beginHour, beginMinute);
-
-            Calendar finishCal = Calendar.getInstance();
-            finishCal.set(finishYear, finishMonth, finishDay, finishHour, finishMinute);
-
-            long durationMillis = finishCal.getTimeInMillis() - beginCal.getTimeInMillis();
+            long durationMillis = DateTimePickerHelper.calculateDuration(
+                    beginYear, beginMonth, beginDay, beginHour, beginMinute,
+                    finishYear, finishMonth, finishDay, finishHour, finishMinute);
             intent.putExtra("durationMillis", durationMillis);
             startActivity(intent);
         });
     }
 
 
-    // 日期选择器
     private void showDatePicker() {
-        int year = isSettingBegin ? beginYear : finishYear;
-        int month = isSettingBegin ? beginMonth : finishMonth;
-        int day = isSettingBegin ? beginDay : finishDay;
+        int y = isSettingBegin ? beginYear : finishYear;
+        int m = isSettingBegin ? beginMonth : finishMonth;
+        int d = isSettingBegin ? beginDay : finishDay;
+        int h = isSettingBegin ? beginHour : finishHour;
+        int min = isSettingBegin ? beginMinute : finishMinute;
 
-        DatePickerDialog datePickerDialog = new DatePickerDialog(this,
-                (view, year1, month1, dayOfMonth) -> {
+        DateTimePickerHelper.showDatePicker(this, y, m, d, h, min,
+                (year1, month1, dayOfMonth, hourOfDay, minute1) -> {
                     if (isSettingBegin) {
-                        beginYear = year1;
-                        beginMonth = month1;
-                        beginDay = dayOfMonth;
-                    } else {
-                        finishYear = year1;
-                        finishMonth = month1;
-                        finishDay = dayOfMonth;
-                    }
-                    // 日期选完后，再弹出时间选择器
-                    showTimePicker();
-                }, year, month, day);
-        datePickerDialog.show();
-    }
-
-    // 时间选择器
-    private void showTimePicker() {
-        int hour = isSettingBegin ? beginHour : finishHour;
-        int minute = isSettingBegin ? beginMinute : finishMinute;
-
-        TimePickerDialog timePickerDialog = new TimePickerDialog(this,
-                (view, hourOfDay, minute1) -> {
-                    if (isSettingBegin) {
-                        beginHour = hourOfDay;
-                        beginMinute = minute1;
+                        beginYear = year1; beginMonth = month1; beginDay = dayOfMonth;
+                        beginHour = hourOfDay; beginMinute = minute1;
                         updateBeginButton();
                     } else {
-                        finishHour = hourOfDay;
-                        finishMinute = minute1;
+                        finishYear = year1; finishMonth = month1; finishDay = dayOfMonth;
+                        finishHour = hourOfDay; finishMinute = minute1;
                         updateFinishButton();
                     }
-                }, hour, minute, true);
-        timePickerDialog.show();
+                });
     }
 
     private void updateBeginButton() {
-        String display = String.format("开始时间：%d年%d月%d日 %02d:%02d",
-                beginYear, beginMonth + 1, beginDay, beginHour, beginMinute);
-        beginButton.setText(display);
+        beginButton.setText("开始时间：" + DateTimePickerHelper.formatTimeDisplay(
+                beginYear, beginMonth, beginDay, beginHour, beginMinute));
     }
 
-    // 更新结束时间按钮显示
     private void updateFinishButton() {
-        String display = String.format("结束时间：%d年%d月%d日 %02d:%02d",
-                finishYear, finishMonth + 1, finishDay, finishHour, finishMinute);
-        finishButton.setText(display);
+        finishButton.setText("结束时间：" + DateTimePickerHelper.formatTimeDisplay(
+                finishYear, finishMonth, finishDay, finishHour, finishMinute));
     }
 
 }
