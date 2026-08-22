@@ -36,9 +36,9 @@ public class MainActivity extends AppCompatActivity {
                 case 2:
                     tab.setText("心得沉淀");
                     break;
-//                case 3:
-//                    tab.setText("个人中心");
-//                    break;
+                case 3:
+                    tab.setText("图书管理");
+                    break;
             }
         } )).attach();
     }
